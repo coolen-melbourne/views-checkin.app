@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>{{title}}</title>
+  
+  <!-- PWA uchun -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1a1a2e">
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+
+  <style>
+    :root {
+      --primary: #4ecca3;
+      --secondary: #00b7c2;
+      --danger: #ff6b6b;
+      --warning: #ffd93d;
+      --dark: #1a1a2e;
+      --light: #f8f9fa;
+      --sidebar-width: 280px;
+      --header-height: 70px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--dark) 0%, #16213e 100%);
+      color: var(--light);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .mobile-menu-toggle {
+      display: none;
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1002;
+      background: var(--primary);
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      padding: 20px 0;
+      transition: transform 0.3s ease;
+      height: 100vh;
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 1001;
+      border-right: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .sidebar.closed {
+      transform: translateX(-100%);
+    }
+
+    .logo {
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 30px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .logo h1 {
+      color: var(--primary);
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .logo .time-display {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.7);
+      margin-top: 5px;
+    }
+
+    .nav-menu {
+      padding: 0 15px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 18px 20px;
+      margin-bottom: 8px;
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      font-size: 1.1rem;
+    }
+
+    .nav-item:hover {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      transform: translateX(5px);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      box-shadow: 0 5px 15px rgba(78, 204, 163, 0.3);
+    }
+
+    .nav-item i {
+      width: 24px;
+      text-align: center;
+      font-size: 1.2rem;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 20px;
+      margin-left: var(--sidebar-width);
+      transition: margin-left 0.3s ease;
+      width: calc(100% - var(--sidebar-width));
+    }
+
+    .main-content.full-width {
+      margin-left: 0;
+      width: 100%;
+    }
+
+    .header {
+      background: rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 25px 30px;
+      margin-bottom: 25px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .header-info h1 {
+      font-size: 2.2rem;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .header-info p {
+      color: rgba(255,255,255,0.7);
+      font-size: 1.1rem;
+    }
+
+    .header-stats {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 10px 20px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.6);
+    }
+
+    .content-wrapper {
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      padding: 30px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+      min-height: calc(100vh - 200px);
+    }
+
+    @media (max-width: 1200px) {
+      :root {
+        --sidebar-width: 250px;
+      }
+      
+      .header {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .header-stats {
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (max-width: 992px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      
+      .main-content {
+        margin-left: 0;
+        width: 100%;
+        padding: 15px;
+      }
+      
+      .mobile-menu-toggle {
+        display: flex;
+      }
+      
+      .logo h1 {
+        font-size: 1.5rem;
+      }
+      
+      .nav-item {
+        padding: 15px;
+        font-size: 1rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header-info h1 {
+        font-size: 1.8rem;
+      }
+      
+      .content-wrapper {
+        padding: 20px;
+      }
+      
+      .stat-item {
+        padding: 8px 15px;
+      }
+      
+      .stat-value {
+        font-size: 1.3rem;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .header {
+        padding: 20px;
+      }
+      
+      .header-stats {
+        flex-direction: column;
+        width: 100%;
+      }
+      
+      .stat-item {
+        width: 100%;
+      }
+      
+      .nav-item {
+        padding: 12px 15px;
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease forwards;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Mobile Menu Toggle -->
+  <button class="mobile-menu-toggle" id="mobileMenuToggle">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar">
+      <div class="logo">
+        <h1>
+          <i class="fas fa-industry"></i> 
+          <span>Tikuv Nazorati</span>
+        </h1>
+        <div class="time-display" id="sidebarTime"></div>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="/" class="nav-item {{#if (eq page 'user')}}active{{/if}}">
+          <i class="fas fa-bullhorn"></i> Xabar jo'natish
+        </a>
+
+        <a href="/band-selector" class="nav-item {{#if (eq page 'band-selector')}}active{{/if}}">
+          <i class="fas fa-edit"></i> Soatlik son kiritish
+        </a>
+
+        <a href="/chart-view" class="nav-item {{#if (eq page 'chart-view')}}active{{/if}}">
+          <i class="fas fa-chart-bar"></i> Grafik
+        </a>
+
+        <a href="/filter" class="nav-item {{#if (eq page 'filter')}}active{{/if}}">
+          <i class="fas fa-filter"></i> Filtrlash
+        </a>
+      </nav>
+    </aside>
+
+    <main class="main-content" id="mainContent">
+      <div class="header">
+        <div class="header-info">
+          <h1>{{title}}</h1>
+          <p>{{pageDescription}}</p>
+        </div>
+        
+        <div class="header-stats">
+          <div class="stat-item">
+            <div class="stat-value" id="currentTimeHeader">--:--</div>
+            <div class="stat-label">Vaqt</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="totalEntriesHeader">0</div>
+            <div class="stat-label">Kiritilgan</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="avgPercentageHeader">0%</div>
+            <div class="stat-label">O'rtacha</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-wrapper fade-in">
+        {{{body}}}
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+  
+  <script>
+    // Vaqt yangilash
+    function updateTime() {
+      const now = new Date();
+      const time = now.toLocaleTimeString('uz-UZ', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      
+      // Barcha vaqt elementlarini yangilash
+      const timeElements = document.querySelectorAll('#currentTimeHeader, #sidebarTime');
+      timeElements.forEach(el => {
+        if (el) el.textContent = time;
+      });
+    }
+    
+    // Statistikani yangilash
+    async function updateStats() {
+      try {
+        const response = await fetch('/api/band-values/stats');
+        const data = await response.json();
+        
+        if (data.success) {
+          if (document.getElementById('totalEntriesHeader')) {
+            document.getElementById('totalEntriesHeader').textContent = data.totalCount || '0';
+          }
+          
+          if (document.getElementById('avgPercentageHeader')) {
+            document.getElementById('avgPercentageHeader').textContent = 
+              `${Math.round(data.averagePercentage || 0)}%`;
+          }
+        }
+      } catch (error) {
+        console.error('Stats update error:', error);
+      }
+    }
+    
+    // Mobile menu toggle
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('mainContent');
+    
+    if (mobileMenuToggle && sidebar) {
+      mobileMenuToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        mobileMenuToggle.innerHTML = sidebar.classList.contains('open') 
+          ? '<i class="fas fa-times"></i>' 
+          : '<i class="fas fa-bars"></i>';
+      });
+      
+      // Mobil ekranda sidebar ochiq bo'lsa, contentga bosganda yopish
+      mainContent.addEventListener('click', () => {
+        if (window.innerWidth <= 992 && sidebar.classList.contains('open')) {
+          sidebar.classList.remove('open');
+          mobileMenuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+        }
+      });
+    }
+    
+    // Ekran o'lchamiga qarab sidebar holatini boshqarish
+    function handleResize() {
+      if (window.innerWidth <= 992) {
+        sidebar.classList.remove('open');
+        mobileMenuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+      } else {
+        sidebar.classList.add('open');
+      }
+    }
+    
+    // Dastlabki sozlamalar
+    document.addEventListener('DOMContentLoaded', function() {
+      updateTime();
+      updateStats();
+      
+      // Har 1 soniyada vaqt yangilash
+      setInterval(updateTime, 1000);
+      
+      // Har 30 soniyada statistikani yangilash
+      setInterval(updateStats, 30000);
+      
+      // Resize event
+      window.addEventListener('resize', handleResize);
+      handleResize();
+      
+      // Toastr sozlamalari
+      toastr.options = {
+        "closeButton": true,
+        "debug": false,
+        "newestOnTop": true,
+        "progressBar": true,
+        "positionClass": "toast-top-right",
+        "preventDuplicates": true,
+        "onclick": null,
+        "showDuration": "300",
+        "hideDuration": "1000",
+        "timeOut": "5000",
+        "extendedTimeOut": "1000",
+        "showEasing": "swing",
+        "hideEasing": "linear",
+        "showMethod": "fadeIn",
+        "hideMethod": "fadeOut"
+      };
+    });
+  </script>
+</body>
+</html>

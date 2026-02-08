@@ -1,0 +1,21 @@
+<header class="main-header header">
+  <div class="header-content header-left">
+    <i class="fas fa-bars menu-toggle" id="menuToggle"></i>
+    <div class="header-logo">
+      <i class="fas fa-industry"></i>
+      <span>Tikuv Nazorati</span>
+    </div>
+    <div class="header-time" id="currentTime"></div>
+  </div>
+</header>
+
+<script>
+  function updateTime() {
+    const now = new Date();
+    const time = now.toLocaleTimeString('uz-UZ');
+    document.getElementById('currentTime').innerText = time;
+  }
+
+  updateTime();
+  setInterval(updateTime, 1000);
+</script>

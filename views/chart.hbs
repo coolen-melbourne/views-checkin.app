@@ -1,0 +1,1087 @@
+<div class="chart-container">
+  <h2><i class="fas fa-chart-line"></i> Soatlik Statistikalar</h2>
+  
+  <!-- Filter Panel -->
+  <div class="filter-panel">
+    <div class="filter-controls">
+      <div class="filter-group">
+        <label><i class="fas fa-wave-square"></i> Bandni tanlang:</label>
+        <select id="bandSelectChart" class="filter-select">
+          <option value="all">Barcha bandlar</option>
+          {{{range 1 14}}}
+        </select>
+      </div>
+      
+      <div class="filter-group">
+        <label><i class="fas fa-clock"></i> Soatlar soni:</label>
+        <select id="hoursSelect" class="filter-select">
+          <option value="6">6 soat</option>
+          <option value="12">12 soat</option>
+          <option value="24" selected>24 soat</option>
+          <option value="48">48 soat</option>
+          <option value="72">72 soat</option>
+        </select>
+      </div>
+      
+      <div class="filter-group">
+        <label><i class="fas fa-chart-bar"></i> Ko'rinish:</label>
+        <select id="chartTypeSelect" class="filter-select">
+          <option value="line">Chiziqli grafik</option>
+          <option value="bar">Ustunli grafik</option>
+          <option value="area">Hududli grafik</option>
+        </select>
+      </div>
+      
+      <button class="btn btn-primary" id="applyChartFilter">
+        <i class="fas fa-search"></i> Filtrlash
+      </button>
+    </div>
+  </div>
+  
+  <!-- Charts Grid -->
+  <div class="charts-grid-detailed">
+    <div class="chart-card-detailed">
+      <div class="chart-header-detailed">
+        <h3><i class="fas fa-percentage"></i> O'rtacha Qiymat (%)</h3>
+        <div class="chart-actions">
+          <button class="btn-icon" id="downloadChart1">
+            <i class="fas fa-download"></i>
+          </button>
+        </div>
+      </div>
+      <div class="chart-wrapper-detailed">
+        <canvas id="percentageChart"></canvas>
+      </div>
+    </div>
+    
+    <div class="chart-card-detailed">
+      <div class="chart-header-detailed">
+        <h3><i class="fas fa-chart-bar"></i> Soatlik Faollik</h3>
+        <div class="chart-actions">
+          <button class="btn-icon" id="downloadChart2">
+            <i class="fas fa-download"></i>
+          </button>
+        </div>
+      </div>
+      <div class="chart-wrapper-detailed">
+        <canvas id="activityChart"></canvas>
+      </div>
+    </div>
+    
+
+    
+    <div class="chart-card-detailed stats-card">
+      <div class="chart-header-detailed">
+        <h3><i class="fas fa-chart-pie"></i> Soatlik Statistika</h3>
+      </div>
+      <div class="stats-grid-detailed" id="hourlyStats">
+        <!-- Soatlik statistika bu yerda -->
+        <div class="stats-loading">
+          <div class="spinner"></div>
+          <p>Yuklanmoqda...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Chart Controls -->
+  <div class="chart-controls">
+    <button class="btn btn-primary" id="refreshChart">
+      <i class="fas fa-sync-alt"></i> Yangilash
+    </button>
+    <button class="btn btn-secondary" onclick="window.location.href='/chart-view'">
+      <i class="fas fa-arrow-left"></i> Grafik sahifasiga qaytish
+    </button>
+    <button class="btn btn-success" id="exportData">
+      <i class="fas fa-file-excel"></i> Excel Export
+    </button>
+    <button class="btn btn-info" id="printChart">
+      <i class="fas fa-print"></i> Chop etish
+    </button>
+  </div>
+</div>
+
+<style>
+  .chart-container {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  
+  .chart-container h2 {
+    color: white;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 2rem;
+  }
+  
+  .filter-panel {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .filter-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    align-items: end;
+  }
+  
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .filter-group label {
+    color: white;
+    margin-bottom: 10px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .filter-select {
+    padding: 12px 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .filter-select:focus {
+    outline: none;
+    border-color: #4ecca3;
+    box-shadow: 0 0 0 3px rgba(78, 204, 163, 0.3);
+  }
+  
+  .charts-grid-detailed {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+  }
+  
+  .chart-card-detailed {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 20px;
+    padding: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+  }
+  
+  .chart-card-detailed.stats-card {
+    min-height: 400px;
+  }
+  
+  .chart-header-detailed {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+  }
+  
+  .chart-header-detailed h3 {
+    color: white;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .chart-actions {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .btn-icon {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .btn-icon:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+  }
+  
+  .chart-wrapper-detailed {
+    height: 350px;
+    position: relative;
+  }
+  
+  .stats-grid-detailed {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 15px;
+  }
+  
+  .stat-hour-item {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+  }
+  
+  .stat-hour-item:hover {
+    transform: translateY(-3px);
+    border-color: #4ecca3;
+  }
+  
+  .stat-hour-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 5px;
+  }
+  
+  .stat-hour-label {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  
+  .stats-loading {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 50px 0;
+  }
+  
+  .stats-loading .spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(78, 204, 163, 0.2);
+    border-top: 4px solid #4ecca3;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 15px;
+  }
+  
+  .chart-controls {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  
+  .btn {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+    color: white;
+    min-height: 48px;
+  }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, #4ecca3, #00b7c2);
+  }
+  
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(78, 204, 163, 0.4);
+  }
+  
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-3px);
+  }
+  
+  .btn-success {
+    background: linear-gradient(135deg, #6bcf7f, #4ecca3);
+  }
+  
+  .btn-info {
+    background: linear-gradient(135deg, #00b7c2, #4ecca3);
+  }
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  
+  @media (max-width: 1200px) {
+    .charts-grid-detailed {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .filter-controls {
+      grid-template-columns: 1fr;
+    }
+    
+    .chart-controls {
+      flex-direction: column;
+    }
+    
+    .btn {
+      width: 100%;
+      justify-content: center;
+    }
+    
+    .chart-wrapper-detailed {
+      height: 300px;
+    }
+  }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+<script>
+  // Global variables
+  let percentageChart = null;
+  let activityChart = null;
+  let comparisonChart = null;
+  let currentBand = 'all';
+  let currentHours = 24;
+  let currentChartType = 'line';
+  let hourlyData = [];
+  
+  // Initialize
+  document.addEventListener('DOMContentLoaded', function() {
+    loadChartData();
+    setupEventListeners();
+  });
+  
+  // Load chart data
+  async function loadChartData() {
+    try {
+      showLoading();
+      
+      // Soatlik ma'lumotlarni yuklash
+      const response = await fetch(`/api/band-values/hourly?band=${currentBand}&hours=${currentHours}`);
+      const data = await response.json();
+      
+      if (data.success) {
+        hourlyData = data.data;
+        
+        // Grafiklarni yaratish
+        createPercentageChart();
+        createActivityChart();
+        createComparisonChart();
+        updateHourlyStats();
+        
+        // Loadingni yashirish
+        hideLoading();
+      } else {
+        console.error('API error:', data.error);
+        loadDemoData();
+      }
+    } catch (error) {
+      console.error('Error loading chart data:', error);
+      loadDemoData();
+    }
+  }
+  
+  // Show loading
+  function showLoading() {
+    const statsGrid = document.getElementById('hourlyStats');
+    if (statsGrid) {
+      statsGrid.innerHTML = `
+        <div class="stats-loading">
+          <div class="spinner"></div>
+          <p>Yuklanmoqda...</p>
+        </div>
+      `;
+    }
+  }
+  
+  // Hide loading
+  function hideLoading() {
+    // Loading holati yo'qoladi
+  }
+  
+  // Create percentage chart
+  function createPercentageChart() {
+    const ctx = document.getElementById('percentageChart').getContext('2d');
+    
+    if (percentageChart) {
+      percentageChart.destroy();
+    }
+    
+    const labels = hourlyData.map(item => item.hour);
+    const percentages = hourlyData.map(item => item.averagePercentage);
+    const values = hourlyData.map(item => item.averageValue);
+    
+    // Chart type ni belgilash
+    const chartType = currentChartType === 'bar' ? 'bar' : 
+                     currentChartType === 'area' ? 'line' : 'line';
+    
+    percentageChart = new Chart(ctx, {
+      type: chartType,
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'O\'rtacha Foiz (%)',
+            data: percentages,
+            backgroundColor: currentChartType === 'area' ? 
+              'rgba(78, 204, 163, 0.3)' : 'rgba(78, 204, 163, 0.7)',
+            borderColor: '#4ecca3',
+            borderWidth: currentChartType === 'area' ? 0 : 3,
+            fill: currentChartType === 'area',
+            tension: 0.3,
+            yAxisID: 'y'
+          },
+          {
+            label: 'O\'rtacha Qiymat',
+            data: values,
+            backgroundColor: 'rgba(0, 183, 194, 0.3)',
+            borderColor: '#00b7c2',
+            borderWidth: 2,
+            type: 'line',
+            fill: false,
+            tension: 0.3,
+            yAxisID: 'y1'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false,
+        },
+        plugins: {
+          legend: {
+            labels: {
+              color: 'white',
+              font: {
+                size: 12
+              }
+            }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+            titleColor: 'white',
+            bodyColor: 'white',
+            borderColor: '#4ecca3',
+            borderWidth: 1,
+            callbacks: {
+              label: function(context) {
+                let label = context.dataset.label || '';
+                if (label) {
+                  label += ': ';
+                }
+                if (context.datasetIndex === 0) {
+                  label += context.parsed.y + '%';
+                } else {
+                  label += context.parsed.y;
+                }
+                return label;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: {
+              color: 'rgba(255, 255, 255, 0.7)',
+              maxRotation: 45
+            },
+            grid: {
+              color: 'rgba(255, 255, 255, 0.1)'
+            }
+          },
+          y: {
+            type: 'linear',
+            display: true,
+            position: 'left',
+            title: {
+              display: true,
+              text: 'Foiz (%)',
+              color: 'white'
+            },
+            ticks: {
+              color: 'rgba(255, 255, 255, 0.7)',
+              callback: function(value) {
+                return value + '%';
+              }
+            },
+            grid: {
+              color: 'rgba(255, 255, 255, 0.1)'
+            },
+            min: 0,
+            max: 100
+          },
+          y1: {
+            type: 'linear',
+            display: true,
+            position: 'right',
+            title: {
+              display: true,
+              text: 'Qiymat',
+              color: 'white'
+            },
+            ticks: {
+              color: 'rgba(255, 255, 255, 0.7)'
+            },
+            grid: {
+              drawOnChartArea: false,
+            },
+            min: 0,
+            max: 200
+          }
+        }
+      }
+    });
+  }
+  
+  // Create activity chart
+  function createActivityChart() {
+    const ctx = document.getElementById('activityChart').getContext('2d');
+    
+    if (activityChart) {
+      activityChart.destroy();
+    }
+    
+    const labels = hourlyData.map(item => item.hour);
+    const counts = hourlyData.map(item => item.count);
+    
+    // Eng faol soatni aniqlash
+    const maxCount = Math.max(...counts);
+    const activeHourIndex = counts.indexOf(maxCount);
+    const activeHour = labels[activeHourIndex];
+    
+    activityChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Kirishlar soni',
+          data: counts,
+          backgroundColor: counts.map((count, index) => 
+            index === activeHourIndex ? 
+            'rgba(255, 107, 107, 0.7)' : 
+            'rgba(78, 204, 163, 0.7)'
+          ),
+          borderColor: counts.map((count, index) => 
+            index === activeHourIndex ? 
+            '#ff6b6b' : 
+            '#4ecca3'
+          ),
+          borderWidth: 2,
+          borderRadius: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            labels: {
+              color: 'white',
+              font: {
+                size: 12
+              }
+            }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+            titleColor: 'white',
+            bodyColor: 'white',
+            borderColor: '#4ecca3',
+            borderWidth: 1,
+            callbacks: {
+              afterLabel: function(context) {
+                if (context.dataIndex === activeHourIndex) {
+                  return 'Eng faol soat';
+                }
+                return '';
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: {
+              color: 'rgba(255, 255, 255, 0.7)',
+              maxRotation: 45
+            },
+            grid: {
+              color: 'rgba(255, 255, 255, 0.1)'
+            }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: {
+              color: 'rgba(255, 255, 255, 0.7)',
+              precision: 0
+            },
+            grid: {
+              color: 'rgba(255, 255, 255, 0.1)'
+            },
+            title: {
+              display: true,
+              text: 'Kirishlar soni',
+              color: 'white'
+            }
+          }
+        }
+      }
+    });
+  }
+  
+  // Create comparison chart
+  function createComparisonChart() {
+    const ctx = document.getElementById('comparisonChart').getContext('2d');
+    
+    if (comparisonChart) {
+      comparisonChart.destroy();
+    }
+    
+    // Agar "all" tanlangan bo'lsa, 5 ta eng faol bandni olish
+    if (currentBand === 'all') {
+      createAllBandsComparison();
+    } else {
+      createSingleBandComparison();
+    }
+  }
+  
+  // Create comparison for all bands
+  async function createAllBandsComparison() {
+    try {
+      // Barcha bandlar uchun ma'lumot olish
+      const response = await fetch(`/api/bands/summary?hours=${currentHours}`);
+      const data = await response.json();
+      
+      if (data.success && data.bands) {
+        const bands = Object.values(data.bands);
+        
+        // O'rtacha foiz bo'yicha saralash
+        const sortedBands = bands.sort((a, b) => b.averagePercentage - a.averagePercentage);
+        
+        // Faqat 8 ta bandni olish
+        const topBands = sortedBands.slice(0, 8);
+        
+        const ctx = document.getElementById('comparisonChart').getContext('2d');
+        
+        comparisonChart = new Chart(ctx, {
+          type: 'horizontalBar',
+          data: {
+            labels: topBands.map(band => band.band),
+            datasets: [{
+              label: 'O\'rtacha Foiz (%)',
+              data: topBands.map(band => band.averagePercentage),
+              backgroundColor: topBands.map(band => 
+                band.averagePercentage >= 80 ? 'rgba(78, 204, 163, 0.7)' :
+                band.averagePercentage >= 50 ? 'rgba(255, 217, 61, 0.7)' :
+                'rgba(255, 107, 107, 0.7)'
+              ),
+              borderColor: topBands.map(band => 
+                band.averagePercentage >= 80 ? '#4ecca3' :
+                band.averagePercentage >= 50 ? '#ffd93d' :
+                '#ff6b6b'
+              ),
+              borderWidth: 2,
+              borderRadius: 5
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: {
+                  color: 'white',
+                  font: {
+                    size: 12
+                  }
+                }
+              },
+              tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                titleColor: 'white',
+                bodyColor: 'white',
+                borderColor: '#4ecca3',
+                borderWidth: 1
+              }
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                max: 100,
+                ticks: {
+                  color: 'rgba(255, 255, 255, 0.7)',
+                  callback: function(value) {
+                    return value + '%';
+                  }
+                },
+                grid: {
+                  color: 'rgba(255, 255, 255, 0.1)'
+                }
+              },
+              y: {
+                ticks: {
+                  color: 'rgba(255, 255, 255, 0.7)'
+                },
+                grid: {
+                  color: 'rgba(255, 255, 255, 0.1)'
+                }
+              }
+            }
+          }
+        });
+      }
+    } catch (error) {
+      console.error('Error loading comparison data:', error);
+    }
+  }
+  
+  // Create comparison for single band
+  function createSingleBandComparison() {
+    const ctx = document.getElementById('comparisonChart').getContext('2d');
+    
+    // Soat bo'yicha taqqoslash
+    const labels = hourlyData.map(item => item.hour);
+    const percentages = hourlyData.map(item => item.averagePercentage);
+    
+    // O'rtacha qiymat
+    const average = percentages.reduce((a, b) => a + b, 0) / percentages.length;
+    
+    comparisonChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Soatlik foiz',
+            data: percentages,
+            backgroundColor: 'rgba(78, 204, 163, 0.1)',
+            borderColor: '#4ecca3',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.3
+          },
+          {
+            label: 'O\'rtacha',
+            data: Array(labels.length).fill(average),
+            borderColor: '#ffd93d',
+            borderWidth: 2,
+            borderDash: [5, 5],
+            fill: false,
+            pointRadius: 0
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            labels: {
+              color: 'white',
+              font: {
+                size: 12
+              }
+            }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+            titleColor: 'white',
+            bodyColor: 'white',
+            borderColor: '#4ecca3',
+            borderWidth: 1
+          }
+        },
+        scales: {
+          x: {
+            ticks: {
+              color: 'rgba(255, 255, 255, 0.7)',
+              maxRotation: 45
+            },
+            grid: {
+              color: 'rgba(255, 255, 255, 0.1)'
+            }
+          },
+          y: {
+            beginAtZero: true,
+            max: 100,
+            ticks: {
+              color: 'rgba(255, 255, 255, 0.7)',
+              callback: function(value) {
+                return value + '%';
+              }
+            },
+            grid: {
+              color: 'rgba(255, 255, 255, 0.1)'
+            }
+          }
+        }
+      }
+    });
+  }
+  
+  // Update hourly stats
+  function updateHourlyStats() {
+    const statsGrid = document.getElementById('hourlyStats');
+    
+    if (hourlyData.length === 0) {
+      statsGrid.innerHTML = `
+        <div class="stats-loading">
+          <p>Ma'lumot yo'q</p>
+        </div>
+      `;
+      return;
+    }
+    
+    // Faqat 12 ta soatni ko'rsatish
+    const displayData = hourlyData.slice(-12);
+    
+    statsGrid.innerHTML = displayData.map(item => {
+      // Rangni aniqlash
+      let color = '#4ecca3'; // green
+      if (item.averagePercentage < 50) {
+        color = '#ff6b6b'; // red
+      } else if (item.averagePercentage < 80) {
+        color = '#ffd93d'; // yellow
+      }
+      
+      return `
+        <div class="stat-hour-item">
+          <div class="stat-hour-value" style="color: ${color}">
+            ${item.averagePercentage}%
+          </div>
+          <div class="stat-hour-label">${item.hour}</div>
+          <div class="stat-hour-subtext">
+            ${item.count} kirish
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+  
+  // Load demo data
+  function loadDemoData() {
+    // Demo ma'lumotlar yaratish
+    hourlyData = [];
+    
+    for (let i = 0; i < 24; i++) {
+      const hour = i.toString().padStart(2, '0') + ':00';
+      const count = Math.floor(Math.random() * 20) + 5;
+      const percentage = Math.floor(Math.random() * 100);
+      const value = Math.floor(percentage * 2); // 0-200 oralig'ida
+      
+      hourlyData.push({
+        hour: hour,
+        averagePercentage: percentage,
+        averageValue: value,
+        count: count
+      });
+    }
+    
+    // Grafiklarni yaratish
+    createPercentageChart();
+    createActivityChart();
+    createComparisonChart();
+    updateHourlyStats();
+    
+    toastr.warning('Demo ma\'lumotlar ko\'rsatilmoqda');
+  }
+  
+  // Setup event listeners
+  function setupEventListeners() {
+    // Filter apply
+    document.getElementById('applyChartFilter').addEventListener('click', function() {
+      currentBand = document.getElementById('bandSelectChart').value;
+      currentHours = document.getElementById('hoursSelect').value;
+      currentChartType = document.getElementById('chartTypeSelect').value;
+      
+      loadChartData();
+    });
+    
+    // Refresh button
+    document.getElementById('refreshChart').addEventListener('click', function() {
+      this.disabled = true;
+      this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Yangilanmoqda...';
+      
+      loadChartData().finally(() => {
+        setTimeout(() => {
+          this.disabled = false;
+          this.innerHTML = '<i class="fas fa-sync-alt"></i> Yangilash';
+          toastr.success('Ma\'lumotlar yangilandi');
+        }, 1000);
+      });
+    });
+    
+    // Export button
+    document.getElementById('exportData').addEventListener('click', function() {
+      exportToExcel();
+    });
+    
+    // Print button
+    document.getElementById('printChart').addEventListener('click', function() {
+      window.print();
+    });
+    
+    // Download buttons
+    document.getElementById('downloadChart1').addEventListener('click', function() {
+      downloadChart(percentageChart, 'percentage-chart.png');
+    });
+    
+    document.getElementById('downloadChart2').addEventListener('click', function() {
+      downloadChart(activityChart, 'activity-chart.png');
+    });
+    
+    document.getElementById('downloadChart3').addEventListener('click', function() {
+      downloadChart(comparisonChart, 'comparison-chart.png');
+    });
+    
+    // Auto refresh every 30 seconds
+    setInterval(() => {
+      if (!document.hidden) {
+        loadChartData();
+      }
+    }, 30000);
+  }
+  
+  // Export to Excel
+  function exportToExcel() {
+    if (hourlyData.length === 0) {
+      toastr.warning('Eksport qilish uchun ma\'lumot yo\'q');
+      return;
+    }
+    
+    // CSV formatga o'tkazish
+    let csv = 'Soat, O\'rtacha Foiz (%), O\'rtacha Qiymat, Kirishlar soni\n';
+    
+    hourlyData.forEach(item => {
+      csv += `${item.hour}, ${item.averagePercentage}, ${item.averageValue}, ${item.count}\n`;
+    });
+    
+    // CSV ni yuklab olish
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    
+    link.setAttribute('href', url);
+    link.setAttribute('download', `statistika_${currentBand}_${currentHours}soat.csv`);
+    link.style.visibility = 'hidden';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    toastr.success('Ma\'lumotlar yuklab olindi');
+  }
+  
+  // Download chart as image
+  function downloadChart(chart, filename) {
+    if (!chart) {
+      toastr.warning('Grafik mavjud emas');
+      return;
+    }
+    
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = chart.toBase64Image();
+    link.click();
+  }
+  
+  // Check and show notifications (har bir sahifada ishlashi uchun)
+  function checkAndShowNotifications() {
+    try {
+      const messages = JSON.parse(localStorage.getItem('user_messages') || '[]');
+      
+      if (messages.length > 0) {
+        const lastMessage = messages[messages.length - 1];
+        const messageAge = Date.now() - lastMessage.timestamp;
+        const fourMinutes = 4 * 60 * 1000;
+        
+        if (messageAge < fourMinutes) {
+          showFullscreenNotification(lastMessage.text);
+        }
+      }
+    } catch (error) {
+      console.error('Notification check error:', error);
+    }
+  }
+  
+  // Show fullscreen notification
+  function showFullscreenNotification(message) {
+    // Notification allaqachon ko'rsatilganligini tekshirish
+    if (document.querySelector('.fullscreen-notification')) {
+      return;
+    }
+    
+    const notification = document.createElement('div');
+    notification.className = 'fullscreen-notification';
+    
+    notification.innerHTML = `
+      <div class="notification-content">
+        <div class="notification-icon">
+          <i class="fas fa-bullhorn"></i>
+        </div>
+        <div class="notification-message">${message}</div>
+        <div class="notification-timer" id="notificationTimer">04:00</div>
+      </div>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // 4 daqiqalik timer
+    let timeLeft = 240;
+    const timerElement = document.getElementById('notificationTimer');
+    
+    const timer = setInterval(() => {
+      timeLeft--;
+      
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        if (notification.parentNode) {
+          notification.parentNode.removeChild(notification);
+        }
+      }
+    }, 1000);
+    
+    // 4 daqiqadan keyin avtomatik o'chirish
+    setTimeout(() => {
+      if (notification.parentNode) {
+        notification.parentNode.removeChild(notification);
+      }
+    }, 240000);
+  }
+  
+  // Sahifa yuklanganda notificationlarni tekshirish
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(() => {
+      checkAndShowNotifications();
+    }, 1000);
+    
+    setInterval(checkAndShowNotifications, 30000);
+  });
+</script>

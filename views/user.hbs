@@ -1,0 +1,851 @@
+<div class="page-container">
+    <div class="page-header">
+        <h2><i class="fas fa-bullhorn"></i> Xabar Jo'natish</h2>
+        <p>Tizimga xabar qoldirish (faqat Grafik sahifasida ko'rinadi)</p>
+    </div>
+    
+    <div class="card message-card">
+        <div class="card-header">
+            <h3><i class="fas fa-comment-alt"></i> Yangi Xabar</h3>
+        </div>
+        
+        <div class="card-body">
+            <div class="form-group">
+                <label for="messageInput">
+                    <i class="fas fa-edit"></i> Xabar matni
+                </label>
+                <textarea 
+                    id="messageInput" 
+                    placeholder="Xabar matnini kiriting (masalan: 'Tizim yangilanishi rejalashtirilgan')"
+                    rows="4"
+                    maxlength="500"
+                ></textarea>
+                <div class="form-hint">
+                    <span id="charCount">0</span> / 500 belgi
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="durationSelect">
+                    <i class="fas fa-clock"></i> Xabar davomiyligi
+                </label>
+                <select id="durationSelect" class="form-select">
+                    <option value="30">30 soniya</option>
+                    <option value="60" selected>1 daqiqa</option>
+                    <option value="120">2 daqiqa</option>
+                    <option value="180">3 daqiqa</option>
+                    <option value="240">4 daqiqa</option>
+                    <option value="300">5 daqiqa</option>
+                    <option value="600">10 daqiqa</option>
+                </select>
+                <div class="form-hint">
+                    <i class="fas fa-info-circle"></i>
+                    Xabar faqat "Grafik" sahifasida ko'rinadi
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button class="btn btn-primary" id="sendMessageBtn">
+                    <i class="fas fa-paper-plane"></i> Xabarni Jo'natish
+                </button>
+                <button class="btn btn-secondary" id="previewMessageBtn">
+                    <i class="fas fa-eye"></i> Oldindan Ko'rish
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-6 col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-bell"></i> Faol Xabarlar</h3>
+                </div>
+                <div class="card-body">
+                    <div class="active-notifications" id="activeNotifications">
+                        <div class="loading-state">
+                            <div class="spinner"></div>
+                            <p>Faol xabarlar yuklanmoqda...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-history"></i> Xabarlar Tarixi</h3>
+                </div>
+                <div class="card-body">
+                    <div class="history-filters">
+                        <button class="filter-btn active" data-filter="all">Barchasi</button>
+                        <button class="filter-btn" data-filter="today">Bugun</button>
+                        <button class="filter-btn" data-filter="week">Hafta</button>
+                    </div>
+                    <div class="history-list" id="messageHistory">
+                        <div class="loading-state">
+                            <div class="spinner"></div>
+                            <p>Tarix yuklanmoqda...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .page-header {
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+    
+    .page-header h2 {
+        color: white;
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+    }
+    
+    .page-header p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 1rem;
+    }
+    
+    .card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+    }
+    
+    .card-header {
+        padding: 1.25rem 1.5rem;
+        background: rgba(255, 255, 255, 0.03);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .card-header h3 {
+        color: white;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0;
+    }
+    
+    .card-body {
+        padding: 1.5rem;
+    }
+    
+    .message-card {
+        margin-bottom: 2rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+        display: block;
+        color: white;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    textarea, select {
+        width: 100%;
+        padding: 0.875rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        color: white;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+    
+    textarea:focus, select:focus {
+        outline: none;
+        border-color: #4ecca3;
+        box-shadow: 0 0 0 3px rgba(78, 204, 163, 0.3);
+    }
+    
+    textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+    
+    textarea::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+    }
+    
+    .form-hint {
+        margin-top: 0.5rem;
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.6);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    #charCount {
+        font-weight: 600;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+    
+    .btn {
+        flex: 1;
+        padding: 0.875rem 1.5rem;
+        border: none;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #4ecca3, #00b7c2);
+        color: white;
+    }
+    
+    .btn-primary:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(78, 204, 163, 0.3);
+    }
+    
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+    
+    .btn-secondary:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+    }
+    
+    .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .col-lg-6 {
+        grid-column: span 1;
+    }
+    
+    .active-notifications, .history-list {
+        min-height: 200px;
+    }
+    
+    .loading-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        color: rgba(255, 255, 255, 0.5);
+        text-align: center;
+    }
+    
+    .loading-state .spinner {
+        width: 30px;
+        height: 30px;
+        border: 3px solid rgba(255, 255, 255, 0.1);
+        border-top: 3px solid #4ecca3;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 1rem;
+    }
+    
+    .history-filters {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .filter-btn {
+        padding: 0.5rem 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        color: rgba(255, 255, 255, 0.7);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.85rem;
+    }
+    
+    .filter-btn.active {
+        background: #4ecca3;
+        color: white;
+        border-color: #4ecca3;
+    }
+    
+    .filter-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .notification-item {
+        background: rgba(78, 204, 163, 0.1);
+        border: 1px solid rgba(78, 204, 163, 0.3);
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        animation: pulse 2s infinite;
+    }
+    
+    .notification-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .notification-sender {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        color: #ffd93d;
+        font-weight: 600;
+    }
+    
+    .notification-timer {
+        background: rgba(255, 107, 107, 0.2);
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        color: #ff6b6b;
+        font-family: 'Courier New', monospace;
+        font-weight: bold;
+        min-width: 50px;
+        text-align: center;
+    }
+    
+    .notification-message {
+        color: white;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        margin-bottom: 0.5rem;
+        word-break: break-word;
+    }
+    
+    .notification-time {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    
+    .history-item {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        border-left: 3px solid #4ecca3;
+    }
+    
+    .history-item.expired {
+        border-left-color: #6c757d;
+        opacity: 0.7;
+    }
+    
+    .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .history-duration {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        color: #ffd93d;
+    }
+    
+    .history-message {
+        color: white;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin-bottom: 0.5rem;
+        word-break: break-word;
+    }
+    
+    .history-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.8rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .history-status {
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .status-active {
+        background: rgba(78, 204, 163, 0.2);
+        color: #4ecca3;
+    }
+    
+    .status-expired {
+        background: rgba(108, 117, 125, 0.2);
+        color: #6c757d;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: rgba(255, 255, 255, 0.5);
+    }
+    
+    .empty-state i {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        display: block;
+        opacity: 0.5;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    @keyframes pulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(78, 204, 163, 0.2); }
+        50% { box-shadow: 0 0 0 8px rgba(78, 204, 163, 0); }
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .row {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-actions {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+        }
+        
+        .page-header h2 {
+            font-size: 1.5rem;
+        }
+        
+        .card-header h3 {
+            font-size: 1.1rem;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .page-header h2 {
+            font-size: 1.3rem;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .card-body {
+            padding: 1rem;
+        }
+        
+        .notification-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .history-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .history-info {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<script>
+    class MessageManager {
+        constructor() {
+            this.init();
+        }
+        
+        init() {
+            this.setupEventListeners();
+            this.loadActiveNotifications();
+            this.loadMessageHistory();
+        }
+        
+        setupEventListeners() {
+            // Character count
+            const messageInput = document.getElementById('messageInput');
+            const charCount = document.getElementById('charCount');
+            
+            if (messageInput && charCount) {
+                messageInput.addEventListener('input', () => {
+                    const length = messageInput.value.length;
+                    charCount.textContent = length;
+                    
+                    if (length > 500) {
+                        charCount.style.color = '#ff6b6b';
+                    } else if (length > 450) {
+                        charCount.style.color = '#ffd93d';
+                    } else {
+                        charCount.style.color = 'rgba(255, 255, 255, 0.6)';
+                    }
+                });
+            }
+            
+            // Send message
+            const sendBtn = document.getElementById('sendMessageBtn');
+            if (sendBtn) {
+                sendBtn.addEventListener('click', () => this.sendMessage());
+            }
+            
+            // Preview message
+            const previewBtn = document.getElementById('previewMessageBtn');
+            if (previewBtn) {
+                previewBtn.addEventListener('click', () => this.previewMessage());
+            }
+            
+            // Filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        b.classList.remove('active');
+                    });
+                    e.target.classList.add('active');
+                    this.filterHistory(e.target.dataset.filter);
+                });
+            });
+        }
+        
+        async sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const durationSelect = document.getElementById('durationSelect');
+            const sendBtn = document.getElementById('sendMessageBtn');
+            
+            if (!messageInput || !durationSelect || !sendBtn) return;
+            
+            const message = messageInput.value.trim();
+            const duration = parseInt(durationSelect.value);
+            
+            // Validation
+            if (!message) {
+                toastr.error('Iltimos, xabar matnini kiriting');
+                messageInput.focus();
+                return;
+            }
+            
+            if (message.length > 500) {
+                toastr.error('Xabar 500 belgidan oshmasligi kerak');
+                return;
+            }
+            
+            // Disable button
+            sendBtn.disabled = true;
+            const originalText = sendBtn.innerHTML;
+            sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Jo\'natilmoqda...';
+            
+            try {
+                const response = await fetch('/api/notifications', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        duration: duration,
+                        sender: 'user'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    toastr.success('Xabar muvaffaqiyatli jo\'natildi!');
+                    
+                    // Clear form
+                    messageInput.value = '';
+                    document.getElementById('charCount').textContent = '0';
+                    
+                    // Reload data
+                    this.loadActiveNotifications();
+                    this.loadMessageHistory();
+                } else {
+                    throw new Error(data.error || 'Xatolik yuz berdi');
+                }
+            } catch (error) {
+                console.error('Send message error:', error);
+                toastr.error('Xabar jo\'natishda xatolik: ' + error.message);
+            } finally {
+                // Enable button
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = originalText;
+            }
+        }
+        
+        previewMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const durationSelect = document.getElementById('durationSelect');
+            
+            if (!messageInput || !durationSelect) return;
+            
+            const message = messageInput.value.trim();
+            const duration = parseInt(durationSelect.value);
+            
+            if (!message) {
+                toastr.warning('Oldindan ko\'rish uchun xabar matnini kiriting');
+                return;
+            }
+            
+            const durationText = this.formatDuration(duration);
+            toastr.info(`Oldindan ko'rish: ${durationText} davomida ko'rinadi`);
+            
+            // Show preview notification
+            this.showPreviewNotification(message, duration);
+        }
+        
+        async loadActiveNotifications() {
+            const container = document.getElementById('activeNotifications');
+            if (!container) return;
+            
+            try {
+                const response = await fetch('/api/notifications/active');
+                const data = await response.json();
+                
+                if (data.success && data.data.length > 0) {
+                    container.innerHTML = data.data.map(notif => {
+                        const timeLeft = Math.floor(notif.timeLeft / 1000);
+                        const minutes = Math.floor(timeLeft / 60);
+                        const seconds = timeLeft % 60;
+                        const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                        
+                        const timeAgo = this.formatTimeAgo(new Date(notif.timestamp));
+                        const durationText = this.formatDuration(notif.duration);
+                        
+                        return `
+                            <div class="notification-item">
+                                <div class="notification-header">
+                                    <span class="notification-sender">${notif.sender}</span>
+                                    <span class="notification-timer">${timeString}</span>
+                                </div>
+                                <div class="notification-message">${notif.message}</div>
+                                <div class="notification-time">
+                                    <i class="far fa-clock"></i>
+                                    ${timeAgo} - ${durationText}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-bell-slash"></i>
+                            <p>Faol xabarlar yo'q</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Load active notifications error:', error);
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Xabarlarni yuklashda xatolik</p>
+                    </div>
+                `;
+            }
+        }
+        
+        async loadMessageHistory() {
+            const container = document.getElementById('messageHistory');
+            if (!container) return;
+            
+            try {
+                const response = await fetch('/api/notifications/active');
+                const data = await response.json();
+                
+                if (data.success && data.data.length > 0) {
+                    container.innerHTML = data.data.map(notif => {
+                        const timeAgo = this.formatTimeAgo(new Date(notif.timestamp));
+                        const isActive = true; // Faqat faollarni ko'rsatamiz
+                        const durationText = this.formatDuration(notif.duration);
+                        
+                        return `
+                            <div class="history-item ${isActive ? '' : 'expired'}">
+                                <div class="history-header">
+                                    <span class="history-duration">${durationText}</span>
+                                </div>
+                                <div class="history-message">${notif.message}</div>
+                                <div class="history-info">
+                                    <div>
+                                        <i class="far fa-clock"></i> ${timeAgo}
+                                    </div>
+                                    <span class="history-status ${isActive ? 'status-active' : 'status-expired'}">
+                                        ${isActive ? 'FAOL' : 'MUDDATI TUGAGAN'}
+                                    </span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-comment-slash"></i>
+                            <p>Xabarlar tarixi bo'sh</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Load message history error:', error);
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Tarixni yuklashda xatolik</p>
+                    </div>
+                `;
+            }
+        }
+        
+        filterHistory(filter) {
+            // Implement filter logic here
+            console.log('Filtering by:', filter);
+        }
+        
+        formatDuration(seconds) {
+            if (seconds < 60) {
+                return `${seconds} soniya`;
+            } else if (seconds < 3600) {
+                const minutes = Math.floor(seconds / 60);
+                return `${minutes} daqiqa`;
+            } else {
+                const hours = Math.floor(seconds / 3600);
+                const minutes = Math.floor((seconds % 3600) / 60);
+                return `${hours} soat ${minutes} daqiqa`;
+            }
+        }
+        
+        formatTimeAgo(date) {
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            if (diffMins < 1) return 'Hozirgina';
+            if (diffMins < 60) return `${diffMins} daqiqa oldin`;
+            if (diffHours < 24) return `${diffHours} soat oldin`;
+            return `${diffDays} kun oldin`;
+        }
+        
+        showPreviewNotification(message, duration) {
+            // Create preview element
+            const preview = document.createElement('div');
+            preview.className = 'preview-notification';
+            preview.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: rgba(10, 25, 41, 0.95);
+                border: 2px solid #4ecca3;
+                border-radius: 10px;
+                padding: 15px 20px;
+                color: white;
+                z-index: 9999;
+                max-width: 400px;
+                box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+                animation: slideIn 0.3s ease;
+            `;
+            
+            preview.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                    <i class="fas fa-eye" style="color: #4ecca3;"></i>
+                    <strong style="color: #ffd93d;">OLDINDAN KO'RISH</strong>
+                </div>
+                <div style="margin-bottom: 8px;">${message}</div>
+                <div style="font-size: 0.85rem; color: rgba(255,255,255,0.7);">
+                    <i class="far fa-clock"></i> ${this.formatDuration(duration)}
+                </div>
+            `;
+            
+            document.body.appendChild(preview);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                preview.style.animation = 'slideOut 0.3s ease forwards';
+                setTimeout(() => preview.remove(), 300);
+            }, 5000);
+            
+            // Add animation styles
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+    }
+    
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+        new MessageManager();
+        
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            if (document.querySelector('#activeNotifications')) {
+                window.messageManager?.loadActiveNotifications();
+            }
+        }, 30000);
+    });
+</script>

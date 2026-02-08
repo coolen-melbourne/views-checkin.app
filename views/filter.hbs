@@ -1,0 +1,930 @@
+<div class="filter-container">
+    <div class="filter-header">
+        <h2><i class="fas fa-filter"></i> Ma'lumotlarni Filtrlash</h2>
+        <p>Sana, band va qiymat bo'yicha filtrlash imkoniyati</p>
+    </div>
+    
+    <div class="filter-controls">
+        <div class="filter-card">
+            <div class="filter-card-header">
+                <h3><i class="fas fa-sliders-h"></i> Filtr Parametrlari</h3>
+            </div>
+            <div class="filter-card-body">
+                <div class="filter-grid">
+                    <div class="filter-group">
+                        <label for="startDate">
+                            <i class="far fa-calendar-alt"></i> Boshlanish sanasi
+                        </label>
+                        <input type="date" id="startDate" class="filter-input">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="endDate">
+                            <i class="far fa-calendar-alt"></i> Tugash sanasi
+                        </label>
+                        <input type="date" id="endDate" class="filter-input">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="bandFilter">
+                            <i class="fas fa-wave-square"></i> Bandni tanlang
+                        </label>
+                        <select id="bandFilter" class="filter-select">
+                            <option value="">Barcha bandlar</option>
+                            {{#range 1 14}}
+                                <option value="{{this}}-band">{{this}}-band</option>
+                            {{/range}}
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="minValue">
+                            <i class="fas fa-arrow-down"></i> Minimal qiymat (%)
+                        </label>
+                        <input type="number" id="minValue" min="0" max="100" placeholder="0" class="filter-input">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="maxValue">
+                            <i class="fas fa-arrow-up"></i> Maksimal qiymat (%)
+                        </label>
+                        <input type="number" id="maxValue" min="0" max="100" placeholder="100" class="filter-input">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="timeRange">
+                            <i class="fas fa-clock"></i> Vaqt oralig'i
+                        </label>
+                        <select id="timeRange" class="filter-select">
+                            <option value="">Barcha vaqtlar</option>
+                            <option value="08:00-10:00">08:00 - 10:00</option>
+                            <option value="10:00-12:00">10:00 - 12:00</option>
+                            <option value="12:00-14:00">12:00 - 14:00</option>
+                            <option value="14:00-16:00">14:00 - 16:00</option>
+                            <option value="16:00-17:00">16:00 - 17:00</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="filter-actions">
+                    <button class="btn btn-primary" id="applyFilter">
+                        <i class="fas fa-search"></i> Filtrlash
+                    </button>
+                    <button class="btn btn-secondary" id="resetFilter">
+                        <i class="fas fa-redo"></i> Filtrni tozalash
+                    </button>
+                    <button class="btn btn-success" id="exportData">
+                        <i class="fas fa-download"></i> Yuklab olish (CSV)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="results-container">
+        <div class="results-header">
+            <div class="results-info">
+                <h3><i class="fas fa-list"></i> Filtrlangan Ma'lumotlar</h3>
+                <span class="results-count" id="resultsCount">0 ta natija</span>
+            </div>
+            <div class="results-stats">
+                <div class="stat-badge">
+                    <span class="stat-label">O'rtacha foiz</span>
+                    <span class="stat-value" id="avgPercentage">0%</span>
+                </div>
+                <div class="stat-badge">
+                    <span class="stat-label">Minimal</span>
+                    <span class="stat-value" id="minPercentage">0%</span>
+                </div>
+                <div class="stat-badge">
+                    <span class="stat-label">Maksimal</span>
+                    <span class="stat-value" id="maxPercentage">0%</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th><i class="fas fa-wave-square"></i> Band</th>
+                        <th><i class="fas fa-chart-line"></i> Qiymat</th>
+                        <th><i class="fas fa-percentage"></i> Foiz</th>
+                        <th><i class="fas fa-clock"></i> Vaqt</th>
+                        <th><i class="far fa-calendar"></i> Sana</th>
+                        <th><i class="fas fa-hourglass-half"></i> Soat</th>
+                    </tr>
+                </thead>
+                <tbody id="filterResults">
+                    <tr>
+                        <td colspan="7" class="empty-message">
+                            <div class="empty-state">
+                                <i class="fas fa-search"></i>
+                                <p>Filtr parametrlarini tanlang va "Filtrlash" tugmasini bosing</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="pagination" id="pagination">
+            <!-- Pagination will be generated here -->
+        </div>
+    </div>
+</div>
+
+<style>
+    .filter-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .filter-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .filter-header h2 {
+        color: white;
+        font-size: 2rem;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+    }
+    
+    .filter-header p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 1.1rem;
+    }
+    
+    .filter-controls {
+        margin-bottom: 30px;
+    }
+    
+    .filter-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+    }
+    
+    .filter-card-header {
+        padding: 20px 30px;
+        background: rgba(255, 255, 255, 0.03);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .filter-card-header h3 {
+        color: white;
+        font-size: 1.3rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+    }
+    
+    .filter-card-body {
+        padding: 30px;
+    }
+    
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .filter-group {
+        margin-bottom: 15px;
+    }
+    
+    .filter-group label {
+        display: block;
+        color: white;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .filter-input, .filter-select {
+        width: 100%;
+        padding: 12px 15px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        color: white;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+    
+    .filter-input:focus, .filter-select:focus {
+        outline: none;
+        border-color: #4ecca3;
+        box-shadow: 0 0 0 3px rgba(78, 204, 163, 0.3);
+    }
+    
+    .filter-input::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+    }
+    
+    .filter-select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%234ecca3' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 15px center;
+        background-size: 12px;
+    }
+    
+    .filter-actions {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .btn {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: 0.95rem;
+        min-width: 150px;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #4ecca3, #00b7c2);
+        color: white;
+    }
+    
+    .btn-primary:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(78, 204, 163, 0.3);
+    }
+    
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+    
+    .btn-secondary:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+    }
+    
+    .btn-success {
+        background: linear-gradient(135deg, #6bcf7f, #4ecca3);
+        color: white;
+    }
+    
+    .btn-success:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(107, 207, 127, 0.3);
+    }
+    
+    .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .results-container {
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+    }
+    
+    .results-header {
+        padding: 20px 30px;
+        background: rgba(255, 255, 255, 0.03);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+    
+    .results-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .results-info h3 {
+        color: white;
+        font-size: 1.2rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .results-count {
+        background: rgba(78, 204, 163, 0.2);
+        color: #4ecca3;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+    
+    .results-stats {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .stat-badge {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 10px 20px;
+        text-align: center;
+        min-width: 100px;
+    }
+    
+    .stat-label {
+        display: block;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.8rem;
+        margin-bottom: 5px;
+    }
+    
+    .stat-value {
+        display: block;
+        color: white;
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+    
+    .table-container {
+        overflow-x: auto;
+        padding: 0;
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 800px;
+    }
+    
+    .data-table thead {
+        background: rgba(255, 255, 255, 0.05);
+    }
+    
+    .data-table th {
+        padding: 15px 20px;
+        text-align: left;
+        color: white;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        white-space: nowrap;
+    }
+    
+    .data-table th i {
+        margin-right: 8px;
+        color: #4ecca3;
+    }
+    
+    .data-table tbody tr {
+        transition: all 0.3s ease;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .data-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.03);
+    }
+    
+    .data-table td {
+        padding: 15px 20px;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 0.9rem;
+    }
+    
+    .band-cell {
+        font-weight: 600;
+        color: #4ecca3;
+    }
+    
+    .value-cell {
+        font-weight: bold;
+        color: white;
+    }
+    
+    .percentage-cell {
+        position: relative;
+    }
+    
+    .percentage-bar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        background: rgba(78, 204, 163, 0.2);
+        z-index: 0;
+        border-radius: 0 4px 4px 0;
+    }
+    
+    .percentage-text {
+        position: relative;
+        z-index: 1;
+        padding: 5px 10px;
+        border-radius: 4px;
+    }
+    
+    .time-cell {
+        color: rgba(255, 255, 255, 0.7);
+        font-family: 'Courier New', monospace;
+    }
+    
+    .date-cell {
+        color: rgba(255, 255, 255, 0.7);
+    }
+    
+    .hour-cell {
+        color: #ffd93d;
+        font-weight: 600;
+    }
+    
+    .empty-message {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .empty-state {
+        color: rgba(255, 255, 255, 0.5);
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        display: block;
+        opacity: 0.5;
+    }
+    
+    .pagination {
+        padding: 20px 30px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .page-btn {
+        padding: 8px 15px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 6px;
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+        min-width: 40px;
+        text-align: center;
+    }
+    
+    .page-btn:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .page-btn.active {
+        background: #4ecca3;
+        color: white;
+        border-color: #4ecca3;
+    }
+    
+    .page-btn:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+    }
+    
+    @media (max-width: 992px) {
+        .filter-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .results-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .results-stats {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .filter-actions {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+        }
+        
+        .data-table {
+            min-width: 600px;
+        }
+        
+        .table-container {
+            border-radius: 0;
+        }
+        
+        .filter-header h2 {
+            font-size: 1.5rem;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .filter-container {
+            padding: 10px;
+        }
+        
+        .filter-card-body,
+        .results-header {
+            padding: 20px;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 10px 15px;
+        }
+        
+        .stat-badge {
+            min-width: 80px;
+            padding: 8px 15px;
+        }
+        
+        .stat-value {
+            font-size: 1rem;
+        }
+    }
+</style>
+
+<script>
+    class FilterManager {
+        constructor() {
+            this.currentPage = 1;
+            this.pageSize = 20;
+            this.totalResults = 0;
+            this.currentData = [];
+            
+            this.init();
+        }
+        
+        init() {
+            this.setupEventListeners();
+            this.loadDefaultFilters();
+        }
+        
+        setupEventListeners() {
+            // Apply filter button
+            document.getElementById('applyFilter').addEventListener('click', () => {
+                this.applyFilter();
+            });
+            
+            // Reset filter button
+            document.getElementById('resetFilter').addEventListener('click', () => {
+                this.resetFilter();
+            });
+            
+            // Export data button
+            document.getElementById('exportData').addEventListener('click', () => {
+                this.exportData();
+            });
+            
+            // Enter key press in inputs
+            document.querySelectorAll('.filter-input').forEach(input => {
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.applyFilter();
+                    }
+                });
+            });
+        }
+        
+        loadDefaultFilters() {
+            // Set default dates (last 7 days)
+            const today = new Date();
+            const lastWeek = new Date();
+            lastWeek.setDate(today.getDate() - 7);
+            
+            document.getElementById('startDate').value = lastWeek.toISOString().split('T')[0];
+            document.getElementById('endDate').value = today.toISOString().split('T')[0];
+        }
+        
+        async applyFilter() {
+            const applyBtn = document.getElementById('applyFilter');
+            
+            // Get filter values
+            const filters = {
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value,
+                band: document.getElementById('bandFilter').value,
+                minValue: document.getElementById('minValue').value,
+                maxValue: document.getElementById('maxValue').value,
+                timeRange: document.getElementById('timeRange').value
+            };
+            
+            // Build query string
+            let queryString = '';
+            Object.keys(filters).forEach(key => {
+                if (filters[key]) {
+                    queryString += `${key}=${encodeURIComponent(filters[key])}&`;
+                }
+            });
+            
+            // Remove trailing &
+            if (queryString.endsWith('&')) {
+                queryString = queryString.slice(0, -1);
+            }
+            
+            // Disable button and show loading
+            applyBtn.disabled = true;
+            const originalText = applyBtn.innerHTML;
+            applyBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Filtrlash...';
+            
+            try {
+                const response = await fetch(`/api/band-values/filter?${queryString}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    this.currentData = data.data;
+                    this.totalResults = data.count;
+                    this.currentPage = 1;
+                    
+                    this.displayResults();
+                    this.updateStats();
+                    this.updatePagination();
+                    
+                    toastr.success(`${data.count} ta natija topildi`);
+                } else {
+                    throw new Error(data.error || 'Filtrlashda xatolik');
+                }
+            } catch (error) {
+                console.error('Filter error:', error);
+                toastr.error('Filtrlashda xatolik: ' + error.message);
+                
+                // Show empty state
+                document.getElementById('filterResults').innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-message">
+                            <div class="empty-state">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <p>Filtrlashda xatolik yuz berdi</p>
+                                <small>${error.message}</small>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            } finally {
+                // Enable button
+                applyBtn.disabled = false;
+                applyBtn.innerHTML = originalText;
+            }
+        }
+        
+        displayResults() {
+            const tbody = document.getElementById('filterResults');
+            
+            if (!this.currentData.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-message">
+                            <div class="empty-state">
+                                <i class="fas fa-search"></i>
+                                <p>Hech qanday natija topilmadi</p>
+                                <small>Filtr parametrlarini o'zgartirib ko'ring</small>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Calculate pagination
+            const startIndex = (this.currentPage - 1) * this.pageSize;
+            const endIndex = startIndex + this.pageSize;
+            const pageData = this.currentData.slice(startIndex, endIndex);
+            
+            // Generate table rows
+            const rows = pageData.map((item, index) => {
+                const globalIndex = startIndex + index + 1;
+                const percentage = item.percentage;
+                const percentageColor = this.getPercentageColor(percentage);
+                
+                return `
+                    <tr>
+                        <td>${globalIndex}</td>
+                        <td class="band-cell">${item.band}</td>
+                        <td class="value-cell">${item.value}</td>
+                        <td class="percentage-cell">
+                            <div class="percentage-bar" style="width: ${percentage}%; background: ${percentageColor};"></div>
+                            <div class="percentage-text">${percentage}%</div>
+                        </td>
+                        <td class="time-cell">${item.timestamp}</td>
+                        <td class="date-cell">${new Date(item.date).toLocaleDateString('uz-UZ')}</td>
+                        <td class="hour-cell">${item.hour}:00</td>
+                    </tr>
+                `;
+            }).join('');
+            
+            tbody.innerHTML = rows;
+            
+            // Update results count
+            document.getElementById('resultsCount').textContent = `${this.totalResults} ta natija`;
+        }
+        
+        updateStats() {
+            if (!this.currentData.length) {
+                document.getElementById('avgPercentage').textContent = '0%';
+                document.getElementById('minPercentage').textContent = '0%';
+                document.getElementById('maxPercentage').textContent = '0%';
+                return;
+            }
+            
+            const percentages = this.currentData.map(item => item.percentage);
+            const avg = percentages.reduce((a, b) => a + b, 0) / percentages.length;
+            const min = Math.min(...percentages);
+            const max = Math.max(...percentages);
+            
+            document.getElementById('avgPercentage').textContent = `${Math.round(avg)}%`;
+            document.getElementById('minPercentage').textContent = `${min}%`;
+            document.getElementById('maxPercentage').textContent = `${max}%`;
+        }
+        
+        updatePagination() {
+            const pagination = document.getElementById('pagination');
+            const totalPages = Math.ceil(this.totalResults / this.pageSize);
+            
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+            
+            let paginationHtml = '';
+            
+            // Previous button
+            paginationHtml += `
+                <button class="page-btn" ${this.currentPage === 1 ? 'disabled' : ''} data-page="${this.currentPage - 1}">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            `;
+            
+            // Page numbers
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= this.currentPage - 2 && i <= this.currentPage + 2)) {
+                    paginationHtml += `
+                        <button class="page-btn ${i === this.currentPage ? 'active' : ''}" data-page="${i}">
+                            ${i}
+                        </button>
+                    `;
+                } else if (i === this.currentPage - 3 || i === this.currentPage + 3) {
+                    paginationHtml += `<span class="page-dots">...</span>`;
+                }
+            }
+            
+            // Next button
+            paginationHtml += `
+                <button class="page-btn" ${this.currentPage === totalPages ? 'disabled' : ''} data-page="${this.currentPage + 1}">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            `;
+            
+            pagination.innerHTML = paginationHtml;
+            
+            // Add event listeners to page buttons
+            pagination.querySelectorAll('.page-btn[data-page]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const page = parseInt(e.target.dataset.page);
+                    this.goToPage(page);
+                });
+            });
+        }
+        
+        goToPage(page) {
+            if (page < 1 || page > Math.ceil(this.totalResults / this.pageSize)) {
+                return;
+            }
+            
+            this.currentPage = page;
+            this.displayResults();
+            this.updatePagination();
+            
+            // Scroll to top of table
+            document.querySelector('.table-container').scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'start' 
+            });
+        }
+        
+        resetFilter() {
+            // Reset all inputs
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            document.getElementById('bandFilter').value = '';
+            document.getElementById('minValue').value = '';
+            document.getElementById('maxValue').value = '';
+            document.getElementById('timeRange').value = '';
+            
+            // Reset display
+            this.currentData = [];
+            this.totalResults = 0;
+            this.currentPage = 1;
+            
+            document.getElementById('filterResults').innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty-message">
+                        <div class="empty-state">
+                            <i class="fas fa-search"></i>
+                            <p>Filtr parametrlarini tanlang va "Filtrlash" tugmasini bosing</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            
+            document.getElementById('resultsCount').textContent = '0 ta natija';
+            document.getElementById('avgPercentage').textContent = '0%';
+            document.getElementById('minPercentage').textContent = '0%';
+            document.getElementById('maxPercentage').textContent = '0%';
+            
+            document.getElementById('pagination').innerHTML = '';
+            
+            toastr.info('Filtr parametrlari tozalandi');
+        }
+        
+        exportData() {
+            if (!this.currentData.length) {
+                toastr.warning('Eksport qilish uchun ma\'lumotlar yo\'q');
+                return;
+            }
+            
+            // Prepare CSV content
+            const headers = ['Band', 'Qiymat', 'Foiz', 'Vaqt', 'Sana', 'Soat'];
+            const rows = this.currentData.map(item => [
+                item.band,
+                item.value,
+                `${item.percentage}%`,
+                item.timestamp,
+                new Date(item.date).toLocaleDateString('uz-UZ'),
+                `${item.hour}:00`
+            ]);
+            
+            // Convert to CSV
+            const csvContent = [
+                headers.join(','),
+                ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+            ].join('\n');
+            
+            // Create download link
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `tikuv-nazorati-${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            toastr.success('Ma\'lumotlar CSV formatida yuklab olindi');
+        }
+        
+        getPercentageColor(percentage) {
+            if (percentage >= 90) return 'rgba(78, 204, 163, 0.4)';
+            if (percentage >= 70) return 'rgba(255, 217, 61, 0.4)';
+            return 'rgba(255, 107, 107, 0.4)';
+        }
+    }
+    
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+        const filterManager = new FilterManager();
+        
+        // Make filterManager available globally for debugging
+        window.filterManager = filterManager;
+        
+        console.log('Filter sahifasi tayyor!');
+    });
+</script>

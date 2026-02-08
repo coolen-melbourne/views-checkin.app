@@ -1,0 +1,1235 @@
+<div class="bar-chart-container" id="barChartContainer">
+    <!-- Notification Display Area -->
+    <div class="notification-overlay" id="notificationOverlay" style="display: none;">
+        <div class="chart-notification">
+            <div class="chart-notification-content">
+                <div class="chart-notification-icon">
+                    <i class="fas fa-bullhorn"></i>
+                </div>
+                <div class="chart-notification-message" id="chartNotificationMessage"></div>
+                <div class="chart-notification-timer" id="chartNotificationTimer"></div>
+                <button class="chart-notification-close" id="chartNotificationClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+  
+    <div style="display: flex; justify-content: space-between; align-items: center;" class="chart-header">
+      <div>
+                  <h2><i class="fas fa-chart-bar"></i> Tikuv Bandlari Monitoring Grafigi</h2>
+        <p>Har bir bandning ustuni alohida ko'rinadi (08:00 - 17:00 ish soatlari)</p>
+      </div>
+
+
+
+
+        
+    </div>
+
+    
+    <div class="chart-main-area">
+        <div class="time-labels" id="timeLabels"></div>
+        
+        <div class="chart-bars-area" id="chartBarsArea">
+            <div class="grid-lines"></div>
+            <div class="bars-container" id="barsContainer"></div>
+            <div class="band-labels" id="bandLabels"></div>
+            
+  
+        </div>
+    </div>
+    
+    <!-- Legend -->
+    <div class="chart-legend" id="chartLegend"></div>
+    
+    <!-- Real-time Stats -->
+    <div class="real-time-stats">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-wave-square"></i></div>
+            <div class="stat-content">
+                <div class="stat-value" id="currentHour">--:--</div>
+                <div class="stat-label">Joriy Soat</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-database"></i></div>
+            <div class="stat-content">
+                <div class="stat-value" id="totalToday">0</div>
+                <div class="stat-label">Bugun Kiritilgan</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="stat-content">
+                <div class="stat-value" id="avgToday">0%</div>
+                <div class="stat-label">Bugungi O'rtacha</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-sync-alt"></i></div>
+            <div class="stat-content">
+                <button class="stat-value" id="refreshChart" style="background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer;">
+                    <i class="fas fa-sync-alt"></i> Yangilash
+                </button>
+                <div class="stat-label">Ma'lumotlarni yangilash</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Band Summary Table -->
+    <div class="band-summary-table">
+        <h3><i class="fas fa-table"></i> Bandlar bo'yicha statistika</h3>
+        <div class="table-responsive">
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th>Band</th>
+                        <th>Oxirgi qiymat</th>
+                        <th>Foiz</th>
+                        <th>Bugun kiritilgan</th>
+                        <th>O'rtacha qiymat</th>
+                        <th>Holati</th>
+                    </tr>
+                </thead>
+                <tbody id="bandSummaryTable">
+                    <!-- Data will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bar-chart-container {
+        width: 100%;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #0a1929 0%, #1a1a2e 100%);
+        position: relative;
+        overflow-x: hidden;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        padding: 20px;
+    }
+
+    /* Notification Overlay */
+    .notification-overlay {
+        position: fixed;
+        top: 20px;
+        left: 0;
+        width: 100%;
+        z-index: 1000;
+        animation: slideDown 0.5s ease;
+        display: none;
+    }
+
+    .chart-notification {
+        background: rgba(10, 25, 41, 0.95);
+        border: 2px solid rgba(78, 204, 163, 0.5);
+        border-radius: 15px;
+        margin: 0 auto;
+        max-width: 500px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        animation: pulseBorder 2s infinite;
+    }
+
+    .chart-notification-content {
+        padding: 20px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .chart-notification-icon {
+        font-size: 2rem;
+        color: #4ecca3;
+        animation: bellRing 1s ease;
+    }
+
+    .chart-notification-message {
+        flex: 1;
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 500;
+        line-height: 1.4;
+    }
+
+    .chart-notification-timer {
+        background: rgba(255, 107, 107, 0.2);
+        padding: 8px 15px;
+        border-radius: 20px;
+        color: #ff6b6b;
+        font-family: 'Courier New', monospace;
+        font-weight: bold;
+        font-size: 1.1rem;
+        min-width: 70px;
+        text-align: center;
+    }
+
+    .chart-notification-close {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .chart-notification-close:hover {
+        background: rgba(255, 107, 107, 0.3);
+        transform: rotate(90deg);
+    }
+
+    /* Chart Header */
+    .chart-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .chart-header h2 {
+        color: white;
+        font-size: 2.2rem;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .chart-header p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 1.1rem;
+    }
+
+    /* Chart Main Area */
+    .chart-main-area {
+        display: flex;
+        height: 65vh;
+        margin-bottom: 30px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 15px;
+        padding: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Time Labels */
+    .time-labels {
+        width: 80px;
+        display: flex;
+        flex-direction: column-reverse;
+        justify-content: space-between;
+        padding-right: 20px;
+        border-right: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .time-label {
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 500;
+        text-align: right;
+        padding: 10px 0;
+        position: relative;
+    }
+
+    .time-label::after {
+        content: '';
+        position: absolute;
+        right: -25px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Chart Bars Area */
+    .chart-bars-area {
+        flex: 1;
+        position: relative;
+        margin-left: 20px;
+    }
+
+    
+
+
+
+    /* Grid Lines */
+    .grid-lines {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: grid;
+        grid-template-columns: repeat(14, 1fr);
+        gap: 10px;
+        padding: 0 20px;
+    }
+
+    .grid-line {
+        border-right: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+.bars-container {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 60vh;
+}
+
+.band-bar {
+    border-radius: 5px 5px 0 0;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+}
+
+.bar-tooltip {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.8);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    display: none;
+    white-space: nowrap;
+}
+
+
+
+.time-slot {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 5px;
+}
+
+ 
+.band-bar {
+    width: 30px;
+    border-radius: 5px 5px 0 0;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    min-height: 3px;
+    opacity: 0.8;
+}
+
+    @keyframes growUp {
+        from { transform: scaleY(0); opacity: 0; }
+        to { transform: scaleY(1); opacity: 0.9; }
+    }
+
+    .band-bar:hover {
+        opacity: 1;
+        transform: scaleY(1.05) !important;
+        z-index: 10;
+    }
+
+    .bar-tooltip {
+        position: absolute;
+        bottom: calc(100% + 10px);
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0, 0, 0, 0.9);
+        color: white;
+        padding: 10px 15px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        white-space: nowrap;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+        z-index: 100;
+        text-align: center;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        display: none;
+    }
+
+    .band-bar:hover .bar-tooltip {
+        opacity: 1;
+        display: block;
+    }
+
+    /* Band Labels */
+    .band-labels {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(14, 1fr);
+        gap: 10px;
+        padding: 0 20px;
+        height: 60px;
+        align-items: center;
+    }
+
+    .band-label {
+        text-align: center;
+        color: white;
+        font-size: 1rem;
+        font-weight: 600;
+        padding: 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .band-label:hover {
+        transform: translateY(-3px);
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Current Time Line */
+    .current-time-line {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 2px;
+        background: linear-gradient(to bottom, transparent, #ffd700, transparent);
+        pointer-events: none;
+        z-index: 5;
+        transition: left 0.5s ease;
+    }
+
+    .current-time-line::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 12px;
+        height: 12px;
+        background: #ffd700;
+        border-radius: 50%;
+        box-shadow: 0 0 20px #ffd700;
+        animation: pulse 2s infinite;
+    }
+
+    .time-indicator {
+        position: absolute;
+        top: 15px;
+        left: 10px;
+        background: #ffd700;
+        color: #0a1929;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    /* Chart Legend */
+    .chart-legend {
+        background: rgba(0, 0, 0, 0.7);
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 30px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .legend-title {
+        color: white;
+        font-size: 1rem;
+        margin-bottom: 15px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .legend-colors {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 10px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .legend-color {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+    }
+
+    .legend-text {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.9rem;
+    }
+
+    /* Real-time Stats */
+    .real-time-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-top: 30px;
+    }
+
+    .stat-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #4ecca3, #00b7c2);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        color: white;
+    }
+
+    .stat-content {
+        flex: 1;
+    }
+
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: white;
+        margin-bottom: 5px;
+    }
+
+    #refreshChart {
+        width: 100%;
+        height: 100%;
+        background: none;
+        border: none;
+        color: white;
+        cursor: pointer;
+        padding: 0;
+        font-size: 1.8rem;
+        font-weight: bold;
+    }
+
+    #refreshChart:hover {
+        color: #4ecca3;
+        transform: rotate(180deg);
+        transition: all 0.5s ease;
+    }
+
+    .stat-label {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.9rem;
+    }
+
+    /* Band Summary Table */
+    .band-summary-table {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 20px;
+        margin-top: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .band-summary-table h3 {
+        color: white;
+        font-size: 1.3rem;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .summary-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .summary-table thead {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .summary-table th {
+        padding: 15px;
+        text-align: left;
+        color: white;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        white-space: nowrap;
+    }
+
+    .summary-table tbody tr {
+        transition: all 0.3s ease;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .summary-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .summary-table td {
+        padding: 15px;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 0.9rem;
+    }
+
+    .band-cell {
+        font-weight: 600;
+        color: #4ecca3;
+    }
+
+    .value-cell {
+        font-weight: bold;
+        color: white;
+    }
+
+    .percentage-cell {
+        font-weight: 600;
+    }
+
+    .count-cell {
+        text-align: center;
+    }
+
+    .status-cell {
+        text-align: center;
+    }
+
+    .status-badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .status-high {
+        background: rgba(78, 204, 163, 0.2);
+        color: #4ecca3;
+    }
+
+    .status-medium {
+        background: rgba(255, 217, 61, 0.2);
+        color: #ffd93d;
+    }
+
+    .status-low {
+        background: rgba(255, 107, 107, 0.2);
+        color: #ff6b6b;
+    }
+
+    /* Animations */
+    @keyframes slideDown {
+        from { transform: translateY(-100px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes pulseBorder {
+        0%, 100% { border-color: rgba(78, 204, 163, 0.5); }
+        50% { border-color: rgba(78, 204, 163, 0.8); }
+    }
+
+    @keyframes bellRing {
+        0%, 100% { transform: rotate(0); }
+        10%, 30% { transform: rotate(-15deg); }
+        20%, 40% { transform: rotate(15deg); }
+        50% { transform: rotate(0); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: translateX(-50%) scale(1); opacity: 1; }
+        50% { transform: translateX(-50%) scale(1.2); opacity: 0.8; }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .notification-overlay {
+            top: 10px;
+            padding: 0 10px;
+        }
+        
+        .chart-notification-content {
+            padding: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .chart-notification-message {
+            font-size: 1rem;
+            order: 1;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .chart-main-area {
+            flex-direction: column;
+            height: auto;
+        }
+        
+        .time-labels {
+            width: 100%;
+            flex-direction: row;
+            border-right: none;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            padding-right: 0;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        
+        .time-label {
+            white-space: nowrap;
+            padding: 0 15px;
+            text-align: center;
+        }
+        
+        .time-label::after {
+            display: none;
+        }
+        
+        .chart-bars-area {
+            margin-left: 0;
+            height: 50vh;
+        }
+        
+        .legend-colors {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        
+        .real-time-stats {
+            grid-template-columns: 1fr;
+        }
+        
+        .chart-header h2 {
+            font-size: 1.5rem;
+        }
+    }
+    .fullscreen-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1001;
+    background: #4ecca3;
+    color: #0a1929;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+
+
+
+
+
+</style>
+
+<script>
+
+
+
+
+class RealTimeBarChart {
+    constructor() {
+        this.bandColors = [
+            '#4ecca3', '#ff6b6b', '#54a0ff', '#ffd93d',
+            '#9d65c9', '#00d2d3', '#ff9f43', '#ff9ff3',
+            '#6bcf7f', '#ff9a76', '#a29bfe', '#fd79a8',
+            '#55efc4', '#ffeaa7'
+        ];
+        
+        this.workHours = ['08:00', '09:00', '10:00', '11:00', '12:00', 
+                         '13:00', '14:00', '15:00', '16:00', '17:00'];
+        this.bands = Array.from({length: 14}, (_, i) => `${i+1}-band`);
+        this.data = {};
+        this.notificationTimer = null;
+        this.currentHourData = null;
+        
+        this.init();
+    }
+
+    async init() {
+        this.renderChartStructure();
+        await this.loadData();
+        this.setupEventListeners();
+        this.updateCurrentTime();
+        this.checkNotifications();
+        
+        // Har 30 soniyada ma'lumotlarni yangilash
+        setInterval(() => this.loadData(), 30000);
+        
+        // Har 1 soniyada vaqt chizig'ini yangilash
+        setInterval(() => this.updateTimeLinePosition(), 1000);
+        
+        // Har 10 soniyada notification tekshirish
+        setInterval(() => this.checkNotifications(), 10000);
+        
+        // Har 1 daqiqada joriy soat ma'lumotlarini yangilash
+        setInterval(() => this.updateCurrentHourData(), 60000);
+    }
+
+    renderChartStructure() {
+        // Time labels
+        const timeLabels = document.getElementById('timeLabels');
+        this.workHours.forEach(hour => {
+            const label = document.createElement('div');
+            label.className = 'time-label';
+            label.textContent = hour;
+            timeLabels.appendChild(label);
+        });
+
+        // Grid lines
+        const gridContainer = document.querySelector('.grid-lines');
+        for (let i = 0; i < 14; i++) {
+            const gridLine = document.createElement('div');
+            gridLine.className = 'grid-line';
+            gridContainer.appendChild(gridLine);
+        }
+
+        // Band labels
+        const bandLabels = document.getElementById('bandLabels');
+        this.bands.forEach((band, index) => {
+            const label = document.createElement('div');
+            label.className = 'band-label';
+            label.textContent = band.replace('-band', '');
+            label.style.color = this.bandColors[index];
+            label.dataset.band = index + 1;
+            label.addEventListener('click', () => this.highlightBand(index + 1));
+            bandLabels.appendChild(label);
+        });
+
+        // Legend
+        this.renderLegend();
+    }
+
+    renderLegend() {
+        const legend = document.getElementById('chartLegend');
+        legend.innerHTML = `
+            <div class="legend-title">
+                <i class="fas fa-palette"></i> Band Rangi
+            </div>
+            <div class="legend-colors">
+                ${this.bands.map((band, index) => `
+                    <div class="legend-item">
+                        <div class="legend-color" style="background:${this.bandColors[index]}"></div>
+                        <div class="legend-text">${band.replace('-band', '')}</div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    async loadData() {
+        try {
+            const response = await fetch('/api/bands/summary');
+            const data = await response.json();
+            
+            if (data.success) {
+                this.data = data.data;
+                this.currentHourData = this.getCurrentHourData();
+                this.renderBars();
+                this.updateStats();
+                this.updateBandSummaryTable();
+            }
+        } catch (error) {
+            console.error('Data load error:', error);
+            // Demo ma'lumotlar
+            this.generateDemoData();
+            this.renderBars();
+            this.updateStats();
+        }
+    }
+
+    generateDemoData() {
+        this.data = {};
+        this.workHours.forEach(hour => {
+            this.data[parseInt(hour)] = {};
+            this.bands.forEach(band => {
+                this.data[parseInt(hour)][band] = {
+                    value: Math.floor(Math.random() * 201),
+                    percentage: Math.floor(Math.random() * 101),
+                    count: Math.floor(Math.random() * 5) + 1
+                };
+            });
+        });
+        this.currentHourData = this.getCurrentHourData();
+    }
+
+    getCurrentHourData() {
+        const now = new Date();
+        const currentHour = now.getHours();
+        
+        // Faqat ish soatlari ichida bo'lsa
+        if (currentHour >= 8 && currentHour <= 17) {
+            return this.data[currentHour];
+        }
+        return null;
+    }
+
+renderBars() {
+    const barsContainer = document.getElementById('barsContainer');
+    barsContainer.innerHTML = '';
+
+    this.bands.forEach((band, index) => {
+        // Band bo‘yicha umumiy qiymat (soatlar bo‘yicha qo‘shib)
+        let totalValue = 0;
+        this.workHours.forEach(hour => {
+            const val = this.data[parseInt(hour)]?.[band]?.value || 0;
+            totalValue += val;
+        });
+
+        const bar = document.createElement('div');
+        bar.className = 'band-bar';
+        bar.style.backgroundColor = this.bandColors[index];
+        bar.style.height = `${Math.min((totalValue / 2000) * 100, 100)}%`; // 2000 — maksimal qiymat misol uchun
+        bar.style.width = '40px';
+        bar.style.margin = '0 10px';
+        bar.dataset.band = band;
+        bar.dataset.value = totalValue;
+
+        // Tooltip
+        const tooltip = document.createElement('div');
+        tooltip.className = 'bar-tooltip';
+        tooltip.innerHTML = `<strong>${band}</strong><br>Total: ${totalValue}`;
+        bar.appendChild(tooltip);
+
+        bar.addEventListener('mouseenter', () => {
+            tooltip.style.display = 'block';
+        });
+        bar.addEventListener('mouseleave', () => {
+            tooltip.style.display = 'none';
+        });
+
+        barsContainer.appendChild(bar);
+    });
+}
+
+    showBarInfo(hour, band, value, percentage) {
+        const message = `${hour} | ${band}: ${value} (${percentage}%)`;
+        toastr.info(message, "Band Ma'lumoti");
+    }
+
+    highlightBand(bandNumber) {
+        const color = this.bandColors[bandNumber - 1];
+        
+        // Barcha bar'larni reset qilish
+        document.querySelectorAll('.band-bar').forEach(bar => {
+            bar.style.boxShadow = '';
+            bar.style.zIndex = '';
+        });
+        
+        // Tanlangan bandni ajratib ko'rsatish
+        document.querySelectorAll('.band-bar').forEach(bar => {
+            if (bar.dataset.band === `${bandNumber}-band`) {
+                bar.style.boxShadow = `0 0 20px ${color}`;
+                bar.style.zIndex = '10';
+            }
+        });
+        
+        // Band label ni ham ajratib ko'rsatish
+        document.querySelectorAll('.band-label').forEach(label => {
+            if (label.dataset.band == bandNumber) {
+                label.style.background = color;
+                label.style.color = '#0a1929';
+                label.style.transform = 'translateY(-5px)';
+                label.style.boxShadow = `0 5px 15px ${color}50`;
+            } else {
+                label.style.background = '';
+                label.style.color = '';
+                label.style.transform = '';
+                label.style.boxShadow = '';
+            }
+        });
+        
+        // 3 soniyadan keyin reset
+        setTimeout(() => {
+            document.querySelectorAll('.band-bar').forEach(bar => {
+                bar.style.boxShadow = '';
+                bar.style.zIndex = '';
+            });
+            document.querySelectorAll('.band-label').forEach(label => {
+                label.style.background = '';
+                label.style.color = '';
+                label.style.transform = '';
+                label.style.boxShadow = '';
+            });
+        }, 3000);
+    }
+
+    updateCurrentTime() {
+        const now = new Date();
+        const hours = now.getHours().toString().padStart(2, '0');
+        const minutes = now.getMinutes().toString().padStart(2, '0');
+        document.getElementById('currentHour').textContent = `${hours}:${minutes}`;
+    }
+
+    updateTimeLinePosition() {
+        const now = new Date();
+        const currentHour = now.getHours();
+        const currentMinute = now.getMinutes();
+        
+        // Faqat ish soatlarida ko'rsatish (8-17)
+        if (currentHour < 8 || currentHour > 17) return;
+        
+        const startHour = 8;
+        const endHour = 17;
+        const totalMinutes = (endHour - startHour) * 60;
+        const currentMinutes = (currentHour - startHour) * 60 + currentMinute;
+        const percentage = (currentMinutes / totalMinutes) * 100;
+        
+        const timeLine = document.querySelector('.current-time-line');
+        if (timeLine) {
+            timeLine.style.left = `${percentage}%`;
+        }
+    }
+
+    async updateStats() {
+        try {
+            const response = await fetch('/api/band-values/today');
+            const data = await response.json();
+            
+            if (data.success) {
+                document.getElementById('totalToday').textContent = data.count;
+                
+                // O'rtacha foizni hisoblash
+                if (data.count > 0) {
+                    const avgPercentage = data.data.reduce((sum, item) => sum + item.percentage, 0) / data.count;
+                    document.getElementById('avgToday').textContent = `${Math.round(avgPercentage)}%`;
+                }
+            }
+        } catch (error) {
+            console.error('Stats update error:', error);
+        }
+    }
+
+    updateCurrentHourData() {
+        this.currentHourData = this.getCurrentHourData();
+    }
+
+    async updateBandSummaryTable() {
+        try {
+            const response = await fetch('/api/bands/summary-table');
+            const data = await response.json();
+            
+            if (data.success) {
+                const tbody = document.getElementById('bandSummaryTable');
+                tbody.innerHTML = data.data.map(item => {
+                    // Statusni aniqlash
+                    let statusClass = 'status-low';
+                    let statusText = 'PAST';
+                    
+                    if (item.percentage >= 90) {
+                        statusClass = 'status-high';
+                        statusText = 'YUQORI';
+                    } else if (item.percentage >= 70) {
+                        statusClass = 'status-medium';
+                        statusText = "O'RTACHA";
+                    }
+                    
+                    return `
+                        <tr>
+                            <td class="band-cell">${item.band}</td>
+                            <td class="value-cell">${item.lastValue}</td>
+                            <td class="percentage-cell" style="color: ${this.bandColors[parseInt(item.band.replace('-band', '')) - 1]}">
+                                ${item.percentage}%
+                            </td>
+                            <td class="count-cell">${item.todayCount} ta</td>
+                            <td class="value-cell">${item.avgValue}</td>
+                            <td class="status-cell">
+                                <span class="status-badge ${statusClass}">${statusText}</span>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        } catch (error) {
+            console.error('Summary table error:', error);
+            // Demo ma'lumotlar
+            const tbody = document.getElementById('bandSummaryTable');
+            tbody.innerHTML = this.bands.map((band, index) => {
+                const lastValue = Math.floor(Math.random() * 201);
+                const percentage = Math.floor((lastValue / 200) * 100);
+                
+                let statusClass = 'status-low';
+                let statusText = 'PAST';
+                
+                if (percentage >= 90) {
+                    statusClass = 'status-high';
+                    statusText = 'YUQORI';
+                } else if (percentage >= 70) {
+                    statusClass = 'status-medium';
+                    statusText = "O'RTACHA";
+                }
+                
+                return `
+                    <tr>
+                        <td class="band-cell">${band}</td>
+                        <td class="value-cell">${lastValue}</td>
+                        <td class="percentage-cell" style="color: ${this.bandColors[index]}">
+                            ${percentage}%
+                        </td>
+                        <td class="count-cell">${Math.floor(Math.random() * 10) + 1} ta</td>
+                        <td class="value-cell">${Math.floor(Math.random() * 201)}</td>
+                        <td class="status-cell">
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+    }
+
+    async checkNotifications() {
+        try {
+            const response = await fetch('/api/notifications/active');
+            const data = await response.json();
+            
+            if (data.success && data.data.length > 0) {
+                const lastNotification = data.data[0];
+                const lastSeenId = localStorage.getItem('lastSeenNotificationId');
+                
+                if (!lastSeenId || lastSeenId !== lastNotification.id) {
+                    this.showNotification(lastNotification.message, lastNotification.duration);
+                    localStorage.setItem('lastSeenNotificationId', lastNotification.id);
+                }
+            }
+        } catch (error) {
+            console.error('Notification check error:', error);
+        }
+    }
+
+    showNotification(message, durationSeconds) {
+        // Avvalgi notificationni tozalash
+        this.clearNotification();
+        
+        const overlay = document.getElementById('notificationOverlay');
+        const messageElement = document.getElementById('chartNotificationMessage');
+        const timerElement = document.getElementById('chartNotificationTimer');
+        
+        messageElement.textContent = message;
+        overlay.style.display = 'block';
+        
+        // Timer
+        let timeLeft = durationSeconds || 240;
+        this.updateTimerDisplay(timeLeft);
+        
+        this.notificationTimer = setInterval(() => {
+            timeLeft--;
+            this.updateTimerDisplay(timeLeft);
+            
+            if (timeLeft <= 0) {
+                this.clearNotification();
+            }
+        }, 1000);
+        
+        // Close button
+        document.getElementById('chartNotificationClose').addEventListener('click', () => {
+            this.clearNotification();
+        });
+        
+        // Avtomatik yopish
+        setTimeout(() => {
+            this.clearNotification();
+        }, durationSeconds * 1000);
+    }
+
+    updateTimerDisplay(seconds) {
+        const timerElement = document.getElementById('chartNotificationTimer');
+        const minutes = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    clearNotification() {
+        const overlay = document.getElementById('notificationOverlay');
+        overlay.style.display = 'none';
+        
+        if (this.notificationTimer) {
+            clearInterval(this.notificationTimer);
+            this.notificationTimer = null;
+        }
+    }
+
+    setupEventListeners() {
+        // Band label hover effekti
+        document.querySelectorAll('.band-label').forEach(label => {
+            label.addEventListener('mouseenter', () => {
+                const bandNum = parseInt(label.dataset.band);
+                this.highlightBand(bandNum);
+            });
+            
+            label.addEventListener('mouseleave', () => {
+                document.querySelectorAll('.band-bar').forEach(bar => {
+                    bar.style.boxShadow = '';
+                    bar.style.zIndex = '';
+                });
+            });
+        });
+
+        // Refresh chart button
+        document.getElementById('refreshChart').addEventListener('click', () => {
+            this.refreshChart();
+        });
+    }
+
+    refreshChart() {
+        // Animation
+        const refreshBtn = document.getElementById('refreshChart');
+        refreshBtn.style.transform = 'rotate(360deg)';
+        refreshBtn.style.transition = 'transform 0.5s ease';
+        
+        setTimeout(() => {
+            refreshBtn.style.transform = 'rotate(0deg)';
+        }, 500);
+        
+        // Reload data
+        this.loadData();
+        toastr.success('Grafik yangilandi');
+    }
+}
+
+// Sahifa yuklanganda
+document.addEventListener('DOMContentLoaded', () => {
+    const chart = new RealTimeBarChart();
+    
+    // Toastr sozlamalari
+    toastr.options = {
+        "closeButton": true,
+        "progressBar": true,
+        "positionClass": "toast-top-right",
+        "timeOut": "3000"
+    };
+});
+</script>
